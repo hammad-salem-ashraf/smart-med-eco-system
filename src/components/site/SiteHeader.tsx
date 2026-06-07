@@ -1,6 +1,27 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { clearSession, getSession, type Session } from "@/lib/demo-auth";
 
 export function SiteHeader() {
+  const navigate = useNavigate();
+  const [session, setSessionState] = useState<Session | null>(null);
+
+  useEffect(() => {
+    const sync = () => setSessionState(getSession());
+    sync();
+    window.addEventListener("mediqore:session", sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener("mediqore:session", sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+
+  function signOut() {
+    clearSession();
+    navigate({ to: "/" });
+  }
+
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/75 backdrop-blur-md">
       <div className="container-page flex h-16 items-center justify-between">
@@ -15,8 +36,22 @@ export function SiteHeader() {
           <Link to="/dashboards" className="hover:text-foreground transition-colors">Dashboards</Link>
         </nav>
         <div className="flex items-center gap-2">
-          <a href="#" className="btn-ghost hidden sm:inline-flex">Sign in</a>
-          <a href="#" className="btn-primary hover:btn-primary-hover">Request demo</a>
+          {session ? (
+            <>
+              <span className="hidden sm:inline text-xs font-mono uppercase tracking-widest text-muted-foreground">
+                {session.role}
+              </span>
+              <button onClick={signOut} className="btn-ghost">Sign out</button>
+              <Link to="/dashboards" search={{ role: session.role }} className="btn-primary hover:btn-primary-hover">
+                Workspace
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link to="/login" className="btn-ghost hidden sm:inline-flex">Sign in</Link>
+              <a href="#" className="btn-primary hover:btn-primary-hover">Request demo</a>
+            </>
+          )}
         </div>
       </div>
     </header>
