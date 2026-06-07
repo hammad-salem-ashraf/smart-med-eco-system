@@ -1,7 +1,10 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
+import { ROLES, getSession, type Role } from "@/lib/demo-auth";
+
+type Search = { role?: Role };
 
 export const Route = createFileRoute("/dashboards")({
   head: () => ({
@@ -10,30 +13,61 @@ export const Route = createFileRoute("/dashboards")({
       { name: "description", content: "Preview the operating surfaces for doctors, nurses, pharmacists, lab technicians and patients." },
     ],
   }),
+  validateSearch: (search: Record<string, unknown>): Search => {
+    const r = search.role;
+    return ROLES.includes(r as Role) ? { role: r as Role } : {};
+  },
   component: Dashboards,
 });
 
-type Role = "Doctor" | "Nurse" | "Pharmacist" | "Lab" | "Patient" | "Admin";
-
-const tabs: Role[] = ["Doctor", "Nurse", "Pharmacist", "Lab", "Patient", "Admin"];
-
 function Dashboards() {
-  const [role, setRole] = useState<Role>("Doctor");
+  const navigate = useNavigate();
+  const { role: searchRole } = Route.useSearch();
+  const [role, setRoleState] = useState<Role>(searchRole ?? "Doctor");
+  const [authedRole, setAuthedRole] = useState<Role | null>(null);
+
+  // Hydrate from session on mount, then redirect unauthenticated users to /login.
+  useEffect(() => {
+    const session = getSession();
+    if (!session) {
+      navigate({ to: "/login" });
+      return;
+    }
+    setAuthedRole(session.role);
+    // If no role in URL, default the workspace to the signed-in user's role.
+    if (!searchRole) {
+      setRoleState(session.role);
+      navigate({ to: "/dashboards", search: { role: session.role }, replace: true });
+    }
+  }, [navigate, searchRole]);
+
+  function selectRole(r: Role) {
+    setRoleState(r);
+    navigate({ to: "/dashboards", search: { role: r }, replace: true });
+  }
+
   return (
     <div className="min-h-screen">
       <SiteHeader />
       <section className="container-page py-16">
-        <p className="eyebrow">Demo dashboards</p>
-        <h1 className="mt-4 text-5xl md:text-6xl text-foreground max-w-3xl">A surface tailored to every role.</h1>
-        <p className="mt-4 max-w-2xl text-muted-foreground">
-          These are static UI previews of role-specific workspaces inside Mediqore. Switch between roles to see how the same patient record is presented to different members of the care team.
-        </p>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="eyebrow">{authedRole ? `Signed in · ${authedRole}` : "Demo dashboards"}</p>
+            <h1 className="mt-4 text-5xl md:text-6xl text-foreground max-w-3xl">Your {role.toLowerCase()} workspace.</h1>
+            <p className="mt-4 max-w-2xl text-muted-foreground">
+              {authedRole && authedRole !== role
+                ? `You're signed in as ${authedRole}, previewing the ${role} surface.`
+                : "Switch between roles to see how the same patient record is presented to different members of the care team."}
+            </p>
+          </div>
+          <Link to="/login" className="btn-ghost">Switch account →</Link>
+        </div>
 
         <div className="mt-10 flex flex-wrap gap-2 border-b border-border pb-4">
-          {tabs.map((t) => (
+          {ROLES.map((t) => (
             <button
               key={t}
-              onClick={() => setRole(t)}
+              onClick={() => selectRole(t)}
               className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
                 role === t ? "bg-ink text-primary-foreground" : "text-muted-foreground hover:text-foreground"
               }`}
@@ -55,7 +89,6 @@ function Dashboards() {
 function DashboardMock({ role }: { role: Role }) {
   return (
     <div className="rounded-2xl border border-border bg-card shadow-[var(--shadow-card)] overflow-hidden">
-      {/* Top bar */}
       <div className="flex items-center justify-between border-b border-border px-6 py-3 bg-paper/60">
         <div className="flex items-center gap-3">
           <span className="h-2 w-2 rounded-full bg-emerald-500" />
@@ -65,7 +98,6 @@ function DashboardMock({ role }: { role: Role }) {
       </div>
 
       <div className="grid lg:grid-cols-12 min-h-[560px]">
-        {/* Sidebar */}
         <aside className="lg:col-span-3 border-r border-border p-6 bg-paper/30">
           <p className="eyebrow mb-4">Navigation</p>
           <ul className="space-y-1 text-sm">
@@ -80,7 +112,6 @@ function DashboardMock({ role }: { role: Role }) {
           </ul>
         </aside>
 
-        {/* Main */}
         <main className="lg:col-span-9 p-8">
           <RoleContent role={role} />
         </main>
