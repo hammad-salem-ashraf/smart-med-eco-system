@@ -21,7 +21,7 @@ function LabPage() {
 
   useEffect(() => {
     const s = getSession();
-    if (!s) return navigate({ to: "/login" });
+    if (!s) { navigate({ to: "/login" }); return; }
     setSession(s);
   }, [navigate]);
   if (!session) return null;
