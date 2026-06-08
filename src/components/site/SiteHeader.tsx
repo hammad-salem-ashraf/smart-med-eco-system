@@ -29,11 +29,23 @@ export function SiteHeader() {
           <span className="grid h-8 w-8 place-items-center rounded-full bg-ink text-primary-foreground font-display text-sm">M</span>
           <span className="font-display text-lg">Mediqore</span>
         </Link>
-        <nav className="hidden md:flex items-center gap-8 text-sm text-muted-foreground">
-          <a href="/#platform" className="hover:text-foreground transition-colors">Platform</a>
-          <a href="/#roles" className="hover:text-foreground transition-colors">Roles</a>
-          <a href="/#workflow" className="hover:text-foreground transition-colors">Workflow</a>
-          <Link to="/dashboards" className="hover:text-foreground transition-colors">Dashboards</Link>
+        <nav className="hidden md:flex items-center gap-6 text-sm text-muted-foreground">
+          {session ? (
+            <>
+              <Link to="/dashboards" className="hover:text-foreground transition-colors">Dashboard</Link>
+              <Link to="/appointments" className="hover:text-foreground transition-colors">Appointments</Link>
+              <Link to="/prescriptions" className="hover:text-foreground transition-colors">Prescriptions</Link>
+              <Link to="/lab" className="hover:text-foreground transition-colors">Lab</Link>
+              <Link to="/billing" className="hover:text-foreground transition-colors">Billing</Link>
+            </>
+          ) : (
+            <>
+              <a href="/#platform" className="hover:text-foreground transition-colors">Platform</a>
+              <a href="/#roles" className="hover:text-foreground transition-colors">Roles</a>
+              <a href="/#workflow" className="hover:text-foreground transition-colors">Workflow</a>
+              <Link to="/dashboards" className="hover:text-foreground transition-colors">Dashboards</Link>
+            </>
+          )}
         </nav>
         <div className="flex items-center gap-2">
           {session ? (
