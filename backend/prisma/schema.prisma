@@ -1,0 +1,177 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url = env("DATABASE_URL")
+}
+
+// Core authentication
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  roleId    String
+  role      Role     @relation(fields: [roleId], references: [id])
+  staff     Staff?   @relation("UserStaff")
+  notifications Notification[]
+  firstName String?
+  lastName  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Role {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  description String?
+  users       User[]
+}
+
+// Hospital entity
+model Hospital {
+  id        String   @id @default(uuid())
+  name      String
+  address   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  appointments Appointment[] @relation("HospitalAppointments")
+  departments Department[]
+}
+
+model Department {
+  id         String   @id @default(uuid())
+  name       String
+  hospitalId String
+  hospital   Hospital @relation(fields: [hospitalId], references: [id])
+  staff      Staff[]
+}
+
+model Staff {
+  id           String   @id @default(uuid())
+  userId       String @unique
+  user         User     @relation("UserStaff", fields: [userId], references: [id])
+  departmentId String
+  department   Department @relation(fields: [departmentId], references: [id])
+  role         String   // doctor, nurse, admin, etc.
+  appointments Appointment[] @relation("DoctorAppointments")
+  prescriptions Prescription[]
+  labTests LabTest[]
+  // end of Staff fields
+}
+
+// Patient
+model Patient {
+  id        String   @id @default(uuid())
+  firstName String
+  lastName  String
+  dob       DateTime
+  gender    String?
+  contact   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  appointments Appointment[]
+  medicalRecords MedicalRecord[]
+  labTests LabTest[]
+  invoices Invoice[]
+  prescriptions Prescription[]
+}
+
+model Appointment {
+  id         String   @id @default(uuid())
+  patientId  String
+  resultId   String? @unique
+  patient    Patient @relation(fields: [patientId], references: [id])
+  result     LabResult? @relation("AppointmentResult", fields: [resultId], references: [id])
+  doctorId   String
+  doctor     Staff   @relation("DoctorAppointments", fields: [doctorId], references: [id])
+  hospitalId String
+  hospital   Hospital @relation("HospitalAppointments", fields: [hospitalId], references: [id])
+  scheduledAt DateTime
+  status     String   // pending, confirmed, cancelled, completed
+}
+
+model MedicalRecord {
+  id          String   @id @default(uuid())
+  patientId   String
+  patient     Patient @relation(fields: [patientId], references: [id])
+  notes       String?
+  createdAt   DateTime @default(now())
+}
+
+model Prescription {
+  id          String   @id @default(uuid())
+  patientId   String
+  patient     Patient @relation(fields: [patientId], references: [id])
+  doctorId    String
+  doctor      Staff   @relation(fields: [doctorId], references: [id])
+  medication  String
+  dosage      String
+  instructions String?
+  token       String   @unique // QR token for sharing
+  signature   String?  // base64 encoded e-signature image
+  signedAt    DateTime? // timestamp when prescription was signed
+  createdAt   DateTime @default(now())
+}
+
+// Laboratory
+model LabTest {
+  id          String   @id @default(uuid())
+  patientId   String
+  patient     Patient @relation(fields: [patientId], references: [id])
+  doctorId    String
+  doctor      Staff   @relation(fields: [doctorId], references: [id])
+  type        String
+  status      String   // requested, in_progress, completed
+  labResult   LabResult? @relation("LabTestResult")
+}
+
+model LabResult {
+  id            String   @id @default(uuid())
+  labTestId     String @unique
+  labTest       LabTest @relation("LabTestResult", fields: [labTestId], references: [id])
+
+  appointment Appointment? @relation("AppointmentResult")
+  reportUrl     String   // link to PDF report
+  createdAt     DateTime @default(now())
+}
+
+// Pharmacy Inventory
+model Pharmacy {
+  id        String   @id @default(uuid())
+  name      String
+  address   String?
+  inventory InventoryItem[]
+}
+
+model InventoryItem {
+  id          String   @id @default(uuid())
+  pharmacyId   String
+  pharmacy     Pharmacy @relation(fields: [pharmacyId], references: [id])
+  medicine    String
+  quantity    Int
+  unitPrice   Float
+  expiryDate  DateTime?
+}
+
+// Billing
+model Invoice {
+  id          String   @id @default(uuid())
+  patientId   String
+  patient     Patient @relation(fields: [patientId], references: [id])
+  amount      Float
+  status      String   // pending, paid, cancelled
+  issuedAt    DateTime @default(now())
+}
+
+// Notification (simple placeholder)
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User @relation(fields: [userId], references: [id])
+  title     String
+  message   String
+  read      Boolean @default(false)
+  createdAt DateTime @default(now())
+}
