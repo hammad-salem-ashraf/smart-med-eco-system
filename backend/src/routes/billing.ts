@@ -1,10 +1,11 @@
 import { Router, Request, Response } from 'express';
-import { prisma } from '../utils/prisma';
+import { verifyJwt, requireRole } from "../middleware/auth";
+import { ROLES } from "../utils/roles";
 
 const router = Router();
 
 // Create an invoice for a patient
-router.post('/invoices', async (req: Request, res: Response) => {
+router.post('/invoices', verifyJwt, requireRole(ROLES.ACCOUNTANT, ROLES.SUPER_ADMIN), async (req: Request, res: Response) => {
   const { patientId, amount } = req.body;
   if (!patientId || amount == null) {
     return res.status(400).json({ error: 'patientId and amount are required' });
@@ -21,7 +22,7 @@ router.post('/invoices', async (req: Request, res: Response) => {
 });
 
 // Get an invoice by ID
-router.get('/invoices/:id', async (req: Request, res: Response) => {
+router.get('/invoices/:id', verifyJwt, async (req: Request, res: Response) => {
   const { id } = req.params;
   try {
     const invoice = await prisma.invoice.findUnique({ where: { id } });
@@ -34,7 +35,7 @@ router.get('/invoices/:id', async (req: Request, res: Response) => {
 });
 
 // Mock payment processing
-router.post('/payments/:invoiceId', async (req: Request, res: Response) => {
+router.post('/payments/:invoiceId', verifyJwt, requireRole(ROLES.ACCOUNTANT, ROLES.SUPER_ADMIN), async (req: Request, res: Response) => {
   const { invoiceId } = req.params;
   try {
     const updated = await prisma.invoice.update({

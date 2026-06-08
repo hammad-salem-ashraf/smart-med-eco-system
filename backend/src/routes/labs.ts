@@ -1,10 +1,11 @@
 import { Router, Request, Response } from 'express';
 import { prisma } from '../utils/prisma';
-
+import { verifyJwt, requireRole } from '../middleware/auth';
+import { ROLES } from '../utils/roles';
 const router = Router();
 
 // Create a lab test request
-router.post('/tests', async (req: Request, res: Response) => {
+router.post('/tests', verifyJwt, requireRole(ROLES.DOCTOR, ROLES.SUPER_ADMIN), async (req: Request, res: Response) => {
   const { patientId, doctorId, type } = req.body;
   if (!patientId || !doctorId || !type) {
     return res.status(400).json({ error: 'patientId, doctorId and type are required' });

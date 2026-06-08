@@ -1,10 +1,12 @@
 import { Router, Request, Response } from 'express';
 import { prisma } from '../utils/prisma';
+import { verifyJwt, requireRole } from '../middleware/auth';
+import { ROLES } from '../utils/roles';
 
 const router = Router();
 
 // List all pharmacies
-router.get('/', async (_req: Request, res: Response) => {
+router.get('/', verifyJwt, requireRole(ROLES.PHARMACIST, ROLES.SUPER_ADMIN), async (_req: Request, res: Response) => {
   try {
     const pharmacies = await prisma.pharmacy.findMany({ include: { inventory: true } });
     res.json(pharmacies);

@@ -1,11 +1,12 @@
 import { Router, Request, Response } from 'express';
 import { prisma } from '../utils/prisma';
-import { verifyJwt } from '../middleware/auth';
+import { verifyJwt, requireRole } from '../middleware/auth';
+import { ROLES } from '../utils/roles';
 
 export const appointmentsRouter = Router();
 
 // Create a new appointment
-appointmentsRouter.post('/', verifyJwt, async (req: Request, res: Response) => {
+appointmentsRouter.post('/', verifyJwt, requireRole(ROLES.DOCTOR, ROLES.SUPER_ADMIN), async (req: Request, res: Response) => {
   const { patientId, doctorId, hospitalId, scheduledAt, status } = req.body;
   if (!patientId || !doctorId || !hospitalId || !scheduledAt) {
     return res.status(400).json({ error: 'Missing required fields' });
