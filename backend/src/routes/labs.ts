@@ -22,7 +22,7 @@ router.post('/tests', verifyJwt, requireRole(ROLES.DOCTOR, ROLES.SUPER_ADMIN), a
 });
 
 // Get a lab test by ID
-router.get('/tests/:id', async (req: Request, res: Response) => {
+router.get('/tests/:id', verifyJwt, requireRole(ROLES.DOCTOR, ROLES.LAB_TECH, ROLES.SUPER_ADMIN), async (req: Request, res: Response) => { {
   const { id } = req.params;
   try {
     const labTest = await prisma.labTest.findUnique({ where: { id } });
@@ -35,7 +35,7 @@ router.get('/tests/:id', async (req: Request, res: Response) => {
 });
 
 // Attach a lab result to a test (PDF report URL)
-router.post('/results/:testId', async (req: Request, res: Response) => {
+router.post('/results/:testId', verifyJwt, requireRole(ROLES.LAB_TECH, ROLES.SUPER_ADMIN), async (req: Request, res: Response) => { {
   const { testId } = req.params;
   const { reportUrl } = req.body;
   if (!reportUrl) return res.status(400).json({ error: 'reportUrl required' });
@@ -55,7 +55,7 @@ router.post('/results/:testId', async (req: Request, res: Response) => {
 });
 
 // Get a lab result by ID
-router.get('/results/:id', async (req: Request, res: Response) => {
+router.get('/results/:id', verifyJwt, requireRole(ROLES.LAB_TECH, ROLES.SUPER_ADMIN), async (req: Request, res: Response) => { {
   const { id } = req.params;
   try {
     const labResult = await prisma.labResult.findUnique({ where: { id } });

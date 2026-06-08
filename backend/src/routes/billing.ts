@@ -22,7 +22,7 @@ router.post('/invoices', verifyJwt, requireRole(ROLES.ACCOUNTANT, ROLES.SUPER_AD
 });
 
 // Get an invoice by ID
-router.get('/invoices/:id', verifyJwt, async (req: Request, res: Response) => {
+router.get('/invoices/:id', verifyJwt, requireRole(ROLES.ACCOUNTANT, ROLES.SUPER_ADMIN), async (req: Request, res: Response) => {
   const { id } = req.params;
   try {
     const invoice = await prisma.invoice.findUnique({ where: { id } });
@@ -52,7 +52,7 @@ router.post('/payments/:invoiceId', verifyJwt, requireRole(ROLES.ACCOUNTANT, ROL
 });
 
 // Mock insurance claim
-router.post('/claims/:invoiceId', async (req: Request, res: Response) => {
+router.post('/claims/:invoiceId', verifyJwt, requireRole(ROLES.ACCOUNTANT, ROLES.SUPER_ADMIN), async (req: Request, res: Response) => {
   const { invoiceId } = req.params;
   // Placeholder logic – just log and return invoice unchanged
   console.log(`Mock insurance claim submitted for invoice ${invoiceId}`);

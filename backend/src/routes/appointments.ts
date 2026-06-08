@@ -29,7 +29,7 @@ appointmentsRouter.post('/', verifyJwt, requireRole(ROLES.DOCTOR, ROLES.SUPER_AD
 });
 
 // Get appointment by ID
-appointmentsRouter.get('/:id', verifyJwt, async (req: Request, res: Response) => {
+appointmentsRouter.get('/appointments/:id', verifyJwt, requireRole(ROLES.DOCTOR, ROLES.NURSE, ROLES.SUPER_ADMIN), async (req: Request, res: Response) => {
   const { id } = req.params;
   try {
     const appointment = await prisma.appointment.findUnique({ where: { id } });
@@ -42,7 +42,7 @@ appointmentsRouter.get('/:id', verifyJwt, async (req: Request, res: Response) =>
 });
 
 // List appointments for a doctor (query param doctorId)
-appointmentsRouter.get('/', verifyJwt, async (req: Request, res: Response) => {
+appointmentsRouter.get('/appointments', verifyJwt, requireRole(ROLES.DOCTOR, ROLES.NURSE, ROLES.SUPER_ADMIN), async (req: Request, res: Response) => {
   const { doctorId } = req.query as { doctorId?: string };
   try {
     const where = doctorId ? { doctorId } : {};
@@ -55,7 +55,7 @@ appointmentsRouter.get('/', verifyJwt, async (req: Request, res: Response) => {
 });
 
 // Update an appointment
-appointmentsRouter.put('/:id', verifyJwt, async (req: Request, res: Response) => {
+appointmentsRouter.put('/:id', verifyJwt, requireRole(ROLES.DOCTOR, ROLES.SUPER_ADMIN), async (req: Request, res: Response) => {
   const { id } = req.params;
   const { scheduledAt, status } = req.body;
   try {
@@ -74,7 +74,7 @@ appointmentsRouter.put('/:id', verifyJwt, async (req: Request, res: Response) =>
 });
 
 // Delete an appointment
-appointmentsRouter.delete('/:id', verifyJwt, async (req: Request, res: Response) => {
+appointmentsRouter.delete('/:id', verifyJwt, requireRole(ROLES.DOCTOR, ROLES.SUPER_ADMIN), async (req: Request, res: Response) => {
   const { id } = req.params;
   try {
     await prisma.appointment.delete({ where: { id } });
