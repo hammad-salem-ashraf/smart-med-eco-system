@@ -1,5 +1,5 @@
 import express from "express";
-import appointmentsRouter from "./routes/appointments";
+import appointmentsRouter from "./routes/appointments.ts";
 import prescriptionsRouter from "./routes/prescriptions";
 import labsRouter from "./routes/labs";
 import pharmacyRouter from "./routes/pharmacy";
