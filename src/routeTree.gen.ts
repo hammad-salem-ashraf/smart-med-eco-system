@@ -9,17 +9,37 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as StaffRouteImport } from './routes/staff'
 import { Route as PrescriptionsRouteImport } from './routes/prescriptions'
+import { Route as PharmacyRouteImport } from './routes/pharmacy'
+import { Route as PatientsRouteImport } from './routes/patients'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as LabRouteImport } from './routes/lab'
+import { Route as HospitalsRouteImport } from './routes/hospitals'
+import { Route as EmergencyRouteImport } from './routes/emergency'
 import { Route as DashboardsRouteImport } from './routes/dashboards'
 import { Route as BillingRouteImport } from './routes/billing'
 import { Route as AppointmentsRouteImport } from './routes/appointments'
 import { Route as IndexRouteImport } from './routes/index'
 
+const StaffRoute = StaffRouteImport.update({
+  id: '/staff',
+  path: '/staff',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PrescriptionsRoute = PrescriptionsRouteImport.update({
   id: '/prescriptions',
   path: '/prescriptions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PharmacyRoute = PharmacyRouteImport.update({
+  id: '/pharmacy',
+  path: '/pharmacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PatientsRoute = PatientsRouteImport.update({
+  id: '/patients',
+  path: '/patients',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -30,6 +50,16 @@ const LoginRoute = LoginRouteImport.update({
 const LabRoute = LabRouteImport.update({
   id: '/lab',
   path: '/lab',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HospitalsRoute = HospitalsRouteImport.update({
+  id: '/hospitals',
+  path: '/hospitals',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EmergencyRoute = EmergencyRouteImport.update({
+  id: '/emergency',
+  path: '/emergency',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardsRoute = DashboardsRouteImport.update({
@@ -58,18 +88,28 @@ export interface FileRoutesByFullPath {
   '/appointments': typeof AppointmentsRoute
   '/billing': typeof BillingRoute
   '/dashboards': typeof DashboardsRoute
+  '/emergency': typeof EmergencyRoute
+  '/hospitals': typeof HospitalsRoute
   '/lab': typeof LabRoute
   '/login': typeof LoginRoute
+  '/patients': typeof PatientsRoute
+  '/pharmacy': typeof PharmacyRoute
   '/prescriptions': typeof PrescriptionsRoute
+  '/staff': typeof StaffRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/appointments': typeof AppointmentsRoute
   '/billing': typeof BillingRoute
   '/dashboards': typeof DashboardsRoute
+  '/emergency': typeof EmergencyRoute
+  '/hospitals': typeof HospitalsRoute
   '/lab': typeof LabRoute
   '/login': typeof LoginRoute
+  '/patients': typeof PatientsRoute
+  '/pharmacy': typeof PharmacyRoute
   '/prescriptions': typeof PrescriptionsRoute
+  '/staff': typeof StaffRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -77,9 +117,14 @@ export interface FileRoutesById {
   '/appointments': typeof AppointmentsRoute
   '/billing': typeof BillingRoute
   '/dashboards': typeof DashboardsRoute
+  '/emergency': typeof EmergencyRoute
+  '/hospitals': typeof HospitalsRoute
   '/lab': typeof LabRoute
   '/login': typeof LoginRoute
+  '/patients': typeof PatientsRoute
+  '/pharmacy': typeof PharmacyRoute
   '/prescriptions': typeof PrescriptionsRoute
+  '/staff': typeof StaffRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -88,27 +133,42 @@ export interface FileRouteTypes {
     | '/appointments'
     | '/billing'
     | '/dashboards'
+    | '/emergency'
+    | '/hospitals'
     | '/lab'
     | '/login'
+    | '/patients'
+    | '/pharmacy'
     | '/prescriptions'
+    | '/staff'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/appointments'
     | '/billing'
     | '/dashboards'
+    | '/emergency'
+    | '/hospitals'
     | '/lab'
     | '/login'
+    | '/patients'
+    | '/pharmacy'
     | '/prescriptions'
+    | '/staff'
   id:
     | '__root__'
     | '/'
     | '/appointments'
     | '/billing'
     | '/dashboards'
+    | '/emergency'
+    | '/hospitals'
     | '/lab'
     | '/login'
+    | '/patients'
+    | '/pharmacy'
     | '/prescriptions'
+    | '/staff'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -116,18 +176,44 @@ export interface RootRouteChildren {
   AppointmentsRoute: typeof AppointmentsRoute
   BillingRoute: typeof BillingRoute
   DashboardsRoute: typeof DashboardsRoute
+  EmergencyRoute: typeof EmergencyRoute
+  HospitalsRoute: typeof HospitalsRoute
   LabRoute: typeof LabRoute
   LoginRoute: typeof LoginRoute
+  PatientsRoute: typeof PatientsRoute
+  PharmacyRoute: typeof PharmacyRoute
   PrescriptionsRoute: typeof PrescriptionsRoute
+  StaffRoute: typeof StaffRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/staff': {
+      id: '/staff'
+      path: '/staff'
+      fullPath: '/staff'
+      preLoaderRoute: typeof StaffRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/prescriptions': {
       id: '/prescriptions'
       path: '/prescriptions'
       fullPath: '/prescriptions'
       preLoaderRoute: typeof PrescriptionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pharmacy': {
+      id: '/pharmacy'
+      path: '/pharmacy'
+      fullPath: '/pharmacy'
+      preLoaderRoute: typeof PharmacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/patients': {
+      id: '/patients'
+      path: '/patients'
+      fullPath: '/patients'
+      preLoaderRoute: typeof PatientsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -142,6 +228,20 @@ declare module '@tanstack/react-router' {
       path: '/lab'
       fullPath: '/lab'
       preLoaderRoute: typeof LabRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hospitals': {
+      id: '/hospitals'
+      path: '/hospitals'
+      fullPath: '/hospitals'
+      preLoaderRoute: typeof HospitalsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/emergency': {
+      id: '/emergency'
+      path: '/emergency'
+      fullPath: '/emergency'
+      preLoaderRoute: typeof EmergencyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboards': {
@@ -180,9 +280,14 @@ const rootRouteChildren: RootRouteChildren = {
   AppointmentsRoute: AppointmentsRoute,
   BillingRoute: BillingRoute,
   DashboardsRoute: DashboardsRoute,
+  EmergencyRoute: EmergencyRoute,
+  HospitalsRoute: HospitalsRoute,
   LabRoute: LabRoute,
   LoginRoute: LoginRoute,
+  PatientsRoute: PatientsRoute,
+  PharmacyRoute: PharmacyRoute,
   PrescriptionsRoute: PrescriptionsRoute,
+  StaffRoute: StaffRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
