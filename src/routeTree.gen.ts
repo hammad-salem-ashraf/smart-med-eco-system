@@ -22,18 +22,66 @@ import { Route as BillingRouteImport } from './routes/billing'
 import { Route as AppointmentsRouteImport } from './routes/appointments'
 import { Route as IndexRouteImport } from './routes/index'
 
-const StaffRoute = StaffRouteImport.update({ id: '/staff', path: '/staff', getParentRoute: () => rootRouteImport } as any)
-const PrescriptionsRoute = PrescriptionsRouteImport.update({ id: '/prescriptions', path: '/prescriptions', getParentRoute: () => rootRouteImport } as any)
-const PharmacyRoute = PharmacyRouteImport.update({ id: '/pharmacy', path: '/pharmacy', getParentRoute: () => rootRouteImport } as any)
-const PatientsRoute = PatientsRouteImport.update({ id: '/patients', path: '/patients', getParentRoute: () => rootRouteImport } as any)
-const LoginRoute = LoginRouteImport.update({ id: '/login', path: '/login', getParentRoute: () => rootRouteImport } as any)
-const LabRoute = LabRouteImport.update({ id: '/lab', path: '/lab', getParentRoute: () => rootRouteImport } as any)
-const HospitalsRoute = HospitalsRouteImport.update({ id: '/hospitals', path: '/hospitals', getParentRoute: () => rootRouteImport } as any)
-const EmergencyRoute = EmergencyRouteImport.update({ id: '/emergency', path: '/emergency', getParentRoute: () => rootRouteImport } as any)
-const DashboardsRoute = DashboardsRouteImport.update({ id: '/dashboards', path: '/dashboards', getParentRoute: () => rootRouteImport } as any)
-const BillingRoute = BillingRouteImport.update({ id: '/billing', path: '/billing', getParentRoute: () => rootRouteImport } as any)
-const AppointmentsRoute = AppointmentsRouteImport.update({ id: '/appointments', path: '/appointments', getParentRoute: () => rootRouteImport } as any)
-const IndexRoute = IndexRouteImport.update({ id: '/', path: '/', getParentRoute: () => rootRouteImport } as any)
+const StaffRoute = StaffRouteImport.update({
+  id: '/staff',
+  path: '/staff',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrescriptionsRoute = PrescriptionsRouteImport.update({
+  id: '/prescriptions',
+  path: '/prescriptions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PharmacyRoute = PharmacyRouteImport.update({
+  id: '/pharmacy',
+  path: '/pharmacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PatientsRoute = PatientsRouteImport.update({
+  id: '/patients',
+  path: '/patients',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LabRoute = LabRouteImport.update({
+  id: '/lab',
+  path: '/lab',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HospitalsRoute = HospitalsRouteImport.update({
+  id: '/hospitals',
+  path: '/hospitals',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EmergencyRoute = EmergencyRouteImport.update({
+  id: '/emergency',
+  path: '/emergency',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardsRoute = DashboardsRouteImport.update({
+  id: '/dashboards',
+  path: '/dashboards',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BillingRoute = BillingRouteImport.update({
+  id: '/billing',
+  path: '/billing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppointmentsRoute = AppointmentsRouteImport.update({
+  id: '/appointments',
+  path: '/appointments',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -140,18 +188,90 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/staff': { id: '/staff'; path: '/staff'; fullPath: '/staff'; preLoaderRoute: typeof StaffRouteImport; parentRoute: typeof rootRouteImport }
-    '/prescriptions': { id: '/prescriptions'; path: '/prescriptions'; fullPath: '/prescriptions'; preLoaderRoute: typeof PrescriptionsRouteImport; parentRoute: typeof rootRouteImport }
-    '/pharmacy': { id: '/pharmacy'; path: '/pharmacy'; fullPath: '/pharmacy'; preLoaderRoute: typeof PharmacyRouteImport; parentRoute: typeof rootRouteImport }
-    '/patients': { id: '/patients'; path: '/patients'; fullPath: '/patients'; preLoaderRoute: typeof PatientsRouteImport; parentRoute: typeof rootRouteImport }
-    '/login': { id: '/login'; path: '/login'; fullPath: '/login'; preLoaderRoute: typeof LoginRouteImport; parentRoute: typeof rootRouteImport }
-    '/lab': { id: '/lab'; path: '/lab'; fullPath: '/lab'; preLoaderRoute: typeof LabRouteImport; parentRoute: typeof rootRouteImport }
-    '/hospitals': { id: '/hospitals'; path: '/hospitals'; fullPath: '/hospitals'; preLoaderRoute: typeof HospitalsRouteImport; parentRoute: typeof rootRouteImport }
-    '/emergency': { id: '/emergency'; path: '/emergency'; fullPath: '/emergency'; preLoaderRoute: typeof EmergencyRouteImport; parentRoute: typeof rootRouteImport }
-    '/dashboards': { id: '/dashboards'; path: '/dashboards'; fullPath: '/dashboards'; preLoaderRoute: typeof DashboardsRouteImport; parentRoute: typeof rootRouteImport }
-    '/billing': { id: '/billing'; path: '/billing'; fullPath: '/billing'; preLoaderRoute: typeof BillingRouteImport; parentRoute: typeof rootRouteImport }
-    '/appointments': { id: '/appointments'; path: '/appointments'; fullPath: '/appointments'; preLoaderRoute: typeof AppointmentsRouteImport; parentRoute: typeof rootRouteImport }
-    '/': { id: '/'; path: '/'; fullPath: '/'; preLoaderRoute: typeof IndexRouteImport; parentRoute: typeof rootRouteImport }
+    '/staff': {
+      id: '/staff'
+      path: '/staff'
+      fullPath: '/staff'
+      preLoaderRoute: typeof StaffRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/prescriptions': {
+      id: '/prescriptions'
+      path: '/prescriptions'
+      fullPath: '/prescriptions'
+      preLoaderRoute: typeof PrescriptionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pharmacy': {
+      id: '/pharmacy'
+      path: '/pharmacy'
+      fullPath: '/pharmacy'
+      preLoaderRoute: typeof PharmacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/patients': {
+      id: '/patients'
+      path: '/patients'
+      fullPath: '/patients'
+      preLoaderRoute: typeof PatientsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lab': {
+      id: '/lab'
+      path: '/lab'
+      fullPath: '/lab'
+      preLoaderRoute: typeof LabRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hospitals': {
+      id: '/hospitals'
+      path: '/hospitals'
+      fullPath: '/hospitals'
+      preLoaderRoute: typeof HospitalsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/emergency': {
+      id: '/emergency'
+      path: '/emergency'
+      fullPath: '/emergency'
+      preLoaderRoute: typeof EmergencyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboards': {
+      id: '/dashboards'
+      path: '/dashboards'
+      fullPath: '/dashboards'
+      preLoaderRoute: typeof DashboardsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/billing': {
+      id: '/billing'
+      path: '/billing'
+      fullPath: '/billing'
+      preLoaderRoute: typeof BillingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/appointments': {
+      id: '/appointments'
+      path: '/appointments'
+      fullPath: '/appointments'
+      preLoaderRoute: typeof AppointmentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
