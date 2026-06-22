@@ -29,14 +29,21 @@ export function SiteHeader() {
           <span className="grid h-8 w-8 place-items-center rounded-full bg-ink text-primary-foreground font-display text-sm">M</span>
           <span className="font-display text-lg">Mediqore</span>
         </Link>
-        <nav className="hidden md:flex items-center gap-6 text-sm text-muted-foreground">
+        <nav className="hidden lg:flex items-center gap-5 text-sm text-muted-foreground">
           {session ? (
             <>
               <Link to="/dashboards" className="hover:text-foreground transition-colors">Dashboard</Link>
+              <Link to="/patients" className="hover:text-foreground transition-colors">Patients</Link>
               <Link to="/appointments" className="hover:text-foreground transition-colors">Appointments</Link>
-              <Link to="/prescriptions" className="hover:text-foreground transition-colors">Prescriptions</Link>
+              <Link to="/prescriptions" className="hover:text-foreground transition-colors">Rx</Link>
               <Link to="/lab" className="hover:text-foreground transition-colors">Lab</Link>
+              <Link to="/pharmacy" className="hover:text-foreground transition-colors">Pharmacy</Link>
+              <Link to="/emergency" className="hover:text-foreground transition-colors">Emergency</Link>
               <Link to="/billing" className="hover:text-foreground transition-colors">Billing</Link>
+              {session.role === "Admin" && <>
+                <Link to="/staff" className="hover:text-foreground transition-colors">Staff</Link>
+                <Link to="/hospitals" className="hover:text-foreground transition-colors">Hospitals</Link>
+              </>}
             </>
           ) : (
             <>
