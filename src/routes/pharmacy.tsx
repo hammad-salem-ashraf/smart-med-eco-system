@@ -3,12 +3,18 @@ import { useEffect, useState } from "react";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { getSession, type Session } from "@/lib/demo-auth";
-import { actions, useStore } from "@/lib/demo-store";
+import { actions, useStore, type PharmacyItem } from "@/lib/demo-store";
 
 export const Route = createFileRoute("/pharmacy")({
   head: () => ({ meta: [{ title: "Pharmacy — Mediqore" }] }),
   component: PharmacyPage,
 });
+
+const CATEGORIES: PharmacyItem["category"][] = ["Antibiotic", "Analgesic", "Cardio", "OTC", "Vitamin"];
+const VENDORS: PharmacyItem["vendor"][] = ["In-house", "MedSupply Co", "PharmaNet", "GlobalRx"];
+const EMPTY: Omit<PharmacyItem, "id"> = {
+  name: "", category: "OTC", price: 0, stock: 0, rx: false, vendor: "In-house",
+};
 
 function PharmacyPage() {
   const navigate = useNavigate();
@@ -16,18 +22,40 @@ function PharmacyPage() {
   const { pharmacy } = useStore();
   const [category, setCategory] = useState<string>("All");
   const [view, setView] = useState<"market" | "inventory">("market");
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [form, setForm] = useState<Omit<PharmacyItem, "id">>(EMPTY);
 
   useEffect(() => {
     const s = getSession();
     if (!s) { navigate({ to: "/login" }); return; }
     setSession(s);
-    if (s.role === "Pharmacist") setView("inventory");
+    if (s.role === "Pharmacist" || s.role === "Admin") setView("inventory");
   }, [navigate]);
 
   if (!session) return null;
-  const categories = ["All", ...Array.from(new Set(pharmacy.map(p => p.category)))];
+  const categories = ["All", ...CATEGORIES];
   const items = category === "All" ? pharmacy : pharmacy.filter(p => p.category === category);
   const canManage = session.role === "Pharmacist" || session.role === "Admin";
+
+  function startEdit(i: PharmacyItem) {
+    setEditingId(i.id);
+    const { id: _id, ...rest } = i;
+    setForm(rest);
+  }
+  function cancelEdit() { setEditingId(null); setForm(EMPTY); }
+  function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!form.name) return;
+    if (editingId) actions.updatePharmacyItem(editingId, form);
+    else actions.addPharmacyItem(form);
+    setEditingId(null);
+    setForm(EMPTY);
+  }
+  function remove(id: string) {
+    if (!confirm("Delete this pharmacy item?")) return;
+    actions.deletePharmacyItem(id);
+    if (editingId === id) cancelEdit();
+  }
 
   return (
     <div className="min-h-screen">
@@ -79,34 +107,61 @@ function PharmacyPage() {
             ))}
           </div>
         ) : (
-          <div className="mt-8 rounded-2xl border border-border bg-card overflow-hidden">
-            <table className="w-full text-sm">
-              <thead className="bg-paper text-left text-xs uppercase tracking-widest text-muted-foreground">
-                <tr>
-                  <th className="px-5 py-3">Item</th>
-                  <th className="px-5 py-3">Vendor</th>
-                  <th className="px-5 py-3">Price</th>
-                  <th className="px-5 py-3">Stock</th>
-                  <th className="px-5 py-3">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {items.map(i => (
-                  <tr key={i.id}>
-                    <td className="px-5 py-3">
-                      <p className="text-foreground">{i.name}</p>
-                      <p className="text-xs font-mono text-muted-foreground">{i.id} · {i.category}{i.rx ? " · Rx" : ""}</p>
-                    </td>
-                    <td className="px-5 py-3">{i.vendor}</td>
-                    <td className="px-5 py-3 font-mono">${i.price.toFixed(2)}</td>
-                    <td className={`px-5 py-3 font-mono ${i.stock < 50 ? "text-amber-600" : ""}`}>{i.stock}</td>
-                    <td className="px-5 py-3">
-                      <button onClick={() => actions.restockItem(i.id, 50)} className="btn-ghost text-xs">+50 restock</button>
-                    </td>
+          <div className="mt-8 grid lg:grid-cols-[2fr_1fr] gap-6">
+            <div className="rounded-2xl border border-border bg-card overflow-hidden">
+              <table className="w-full text-sm">
+                <thead className="bg-paper text-left text-xs uppercase tracking-widest text-muted-foreground">
+                  <tr>
+                    <th className="px-5 py-3">Item</th>
+                    <th className="px-5 py-3">Vendor</th>
+                    <th className="px-5 py-3">Price</th>
+                    <th className="px-5 py-3">Stock</th>
+                    <th className="px-5 py-3 text-right">Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {items.map(i => (
+                    <tr key={i.id} className={editingId === i.id ? "bg-paper" : ""}>
+                      <td className="px-5 py-3">
+                        <p className="text-foreground">{i.name}</p>
+                        <p className="text-xs font-mono text-muted-foreground">{i.id} · {i.category}{i.rx ? " · Rx" : ""}</p>
+                      </td>
+                      <td className="px-5 py-3">{i.vendor}</td>
+                      <td className="px-5 py-3 font-mono">${i.price.toFixed(2)}</td>
+                      <td className={`px-5 py-3 font-mono ${i.stock < 50 ? "text-amber-600" : ""}`}>{i.stock}</td>
+                      <td className="px-5 py-3 text-right whitespace-nowrap">
+                        <button onClick={() => actions.restockItem(i.id, 50)} className="text-xs px-2 py-1 rounded-md border border-border hover:bg-paper">+50</button>
+                        <button onClick={() => startEdit(i)} className="ml-1 text-xs px-2 py-1 rounded-md border border-border hover:bg-paper">Edit</button>
+                        <button onClick={() => remove(i.id)} className="ml-1 text-xs px-2 py-1 rounded-md border border-border text-red-600 hover:bg-paper">Delete</button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <form onSubmit={submit} className="rounded-2xl border border-border bg-card p-6 space-y-3 h-fit">
+              <div className="flex items-center justify-between">
+                <h3 className="font-display text-xl">{editingId ? `Edit ${editingId}` : "Add item"}</h3>
+                {editingId && <button type="button" onClick={cancelEdit} className="text-xs text-muted-foreground hover:text-foreground">Cancel</button>}
+              </div>
+              <input required value={form.name} onChange={e => setForm({...form, name: e.target.value})} placeholder="Medication name" className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"/>
+              <select value={form.category} onChange={e => setForm({...form, category: e.target.value as PharmacyItem["category"]})} className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm">
+                {CATEGORIES.map(c => <option key={c}>{c}</option>)}
+              </select>
+              <select value={form.vendor} onChange={e => setForm({...form, vendor: e.target.value as PharmacyItem["vendor"]})} className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm">
+                {VENDORS.map(v => <option key={v}>{v}</option>)}
+              </select>
+              <div className="grid grid-cols-2 gap-2">
+                <input required type="number" step="0.01" min="0" value={form.price} onChange={e => setForm({...form, price: parseFloat(e.target.value) || 0})} placeholder="Price" className="rounded-md border border-border bg-background px-3 py-2 text-sm"/>
+                <input required type="number" min="0" value={form.stock} onChange={e => setForm({...form, stock: parseInt(e.target.value) || 0})} placeholder="Stock" className="rounded-md border border-border bg-background px-3 py-2 text-sm"/>
+              </div>
+              <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={form.rx} onChange={e => setForm({...form, rx: e.target.checked})}/>
+                Prescription required
+              </label>
+              <button className="btn-primary hover:btn-primary-hover w-full">{editingId ? "Save changes" : "Add item"}</button>
+            </form>
           </div>
         )}
       </section>
