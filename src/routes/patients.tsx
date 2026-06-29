@@ -10,15 +10,18 @@ export const Route = createFileRoute("/patients")({
   component: PatientsPage,
 });
 
+const EMPTY: Omit<Patient, "id"> = {
+  name: "", dob: "", sex: "F", bloodType: "A+", phone: "", allergies: [], conditions: [], insurance: "",
+};
+
 function PatientsPage() {
   const navigate = useNavigate();
   const [session, setSession] = useState<Session | null>(null);
   const { patients, appointments, prescriptions, labOrders } = useStore();
   const [q, setQ] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [form, setForm] = useState<Omit<Patient, "id">>({
-    name: "", dob: "", sex: "F", bloodType: "A+", phone: "", allergies: [], conditions: [], insurance: "",
-  });
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [form, setForm] = useState<Omit<Patient, "id">>(EMPTY);
 
   useEffect(() => {
     const s = getSession();
@@ -35,12 +38,28 @@ function PatientsPage() {
     [patients, q],
   );
   const selected = patients.find(p => p.id === selectedId) ?? filtered[0];
+  const canManage = session?.role === "Admin" || session?.role === "Nurse" || session?.role === "Doctor";
 
-  function addPatient(e: React.FormEvent) {
+  function startEdit(p: Patient) {
+    setEditingId(p.id);
+    setSelectedId(p.id);
+    const { id: _id, ...rest } = p;
+    setForm(rest);
+  }
+  function cancelEdit() { setEditingId(null); setForm(EMPTY); }
+  function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!form.name || !form.dob) return;
-    actions.addPatient(form);
-    setForm({ name: "", dob: "", sex: "F", bloodType: "A+", phone: "", allergies: [], conditions: [], insurance: "" });
+    if (editingId) actions.updatePatient(editingId, form);
+    else actions.addPatient(form);
+    setEditingId(null);
+    setForm(EMPTY);
+  }
+  function remove(id: string) {
+    if (!confirm("Delete this patient record?")) return;
+    actions.deletePatient(id);
+    if (selectedId === id) setSelectedId(null);
+    if (editingId === id) cancelEdit();
   }
 
   if (!session) return null;
@@ -51,7 +70,7 @@ function PatientsPage() {
       <section className="container-page py-16">
         <p className="eyebrow">Patients</p>
         <h1 className="mt-4 text-5xl text-foreground">Patient registry</h1>
-        <p className="mt-3 text-muted-foreground max-w-2xl">Search, register and review unified patient records.</p>
+        <p className="mt-3 text-muted-foreground max-w-2xl">Search, register, update and remove unified patient records.</p>
 
         <div className="mt-10 grid lg:grid-cols-[1fr_2fr] gap-6">
           <div className="rounded-2xl border border-border bg-card">
@@ -62,18 +81,27 @@ function PatientsPage() {
             </div>
             <ul className="max-h-[480px] overflow-auto divide-y divide-border">
               {filtered.map(p => (
-                <li key={p.id}>
+                <li key={p.id} className={`flex items-center ${selected?.id === p.id ? "bg-paper" : ""}`}>
                   <button onClick={() => setSelectedId(p.id)}
-                    className={`w-full text-left px-5 py-3 hover:bg-paper ${selected?.id === p.id ? "bg-paper" : ""}`}>
+                    className="flex-1 text-left px-5 py-3 hover:bg-paper">
                     <p className="text-foreground">{p.name}</p>
                     <p className="text-xs text-muted-foreground font-mono">{p.id} · {p.sex} · {p.bloodType}</p>
                   </button>
+                  {canManage && (
+                    <div className="flex gap-1 pr-3">
+                      <button onClick={() => startEdit(p)} className="text-xs px-2 py-1 rounded-md border border-border hover:bg-background">Edit</button>
+                      <button onClick={() => remove(p.id)} className="text-xs px-2 py-1 rounded-md border border-border text-red-600 hover:bg-background">Delete</button>
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>
-            {session.role === "Admin" || session.role === "Nurse" ? (
-              <form onSubmit={addPatient} className="border-t border-border p-5 space-y-2">
-                <h4 className="font-display">Register patient</h4>
+            {canManage && (
+              <form onSubmit={submit} className="border-t border-border p-5 space-y-2">
+                <div className="flex items-center justify-between">
+                  <h4 className="font-display">{editingId ? `Edit ${editingId}` : "Register patient"}</h4>
+                  {editingId && <button type="button" onClick={cancelEdit} className="text-xs text-muted-foreground hover:text-foreground">Cancel</button>}
+                </div>
                 <input required value={form.name} onChange={e => setForm({...form, name: e.target.value})} placeholder="Full name" className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"/>
                 <div className="grid grid-cols-2 gap-2">
                   <input required type="date" value={form.dob} onChange={e => setForm({...form, dob: e.target.value})} className="rounded-md border border-border bg-background px-3 py-2 text-sm"/>
@@ -81,11 +109,16 @@ function PatientsPage() {
                     <option>F</option><option>M</option><option>X</option>
                   </select>
                 </div>
-                <input value={form.phone} onChange={e => setForm({...form, phone: e.target.value})} placeholder="Phone" className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"/>
+                <div className="grid grid-cols-2 gap-2">
+                  <input value={form.bloodType} onChange={e => setForm({...form, bloodType: e.target.value})} placeholder="Blood type" className="rounded-md border border-border bg-background px-3 py-2 text-sm"/>
+                  <input value={form.phone} onChange={e => setForm({...form, phone: e.target.value})} placeholder="Phone" className="rounded-md border border-border bg-background px-3 py-2 text-sm"/>
+                </div>
+                <input value={form.allergies.join(", ")} onChange={e => setForm({...form, allergies: e.target.value.split(",").map(s => s.trim()).filter(Boolean)})} placeholder="Allergies (comma sep.)" className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"/>
+                <input value={form.conditions.join(", ")} onChange={e => setForm({...form, conditions: e.target.value.split(",").map(s => s.trim()).filter(Boolean)})} placeholder="Conditions (comma sep.)" className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"/>
                 <input value={form.insurance ?? ""} onChange={e => setForm({...form, insurance: e.target.value})} placeholder="Insurance" className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"/>
-                <button className="btn-primary hover:btn-primary-hover w-full">Register</button>
+                <button className="btn-primary hover:btn-primary-hover w-full">{editingId ? "Save changes" : "Register"}</button>
               </form>
-            ) : null}
+            )}
           </div>
 
           {selected && (
@@ -95,7 +128,10 @@ function PatientsPage() {
                   <h2 className="font-display text-2xl text-foreground">{selected.name}</h2>
                   <p className="text-xs font-mono text-muted-foreground">{selected.id} · DOB {selected.dob} · {selected.sex} · {selected.bloodType}</p>
                 </div>
-                <span className="text-xs px-3 py-1 rounded-full bg-paper border border-border">{selected.insurance ?? "Self-pay"}</span>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs px-3 py-1 rounded-full bg-paper border border-border">{selected.insurance ?? "Self-pay"}</span>
+                  {canManage && <button onClick={() => startEdit(selected)} className="text-xs px-3 py-1 rounded-full border border-border hover:bg-paper">Edit</button>}
+                </div>
               </div>
               <div className="grid sm:grid-cols-2 gap-6 px-6 py-5 border-b border-border text-sm">
                 <div><p className="eyebrow">Allergies</p><p className="mt-1 text-foreground">{selected.allergies.length ? selected.allergies.join(", ") : "None recorded"}</p></div>

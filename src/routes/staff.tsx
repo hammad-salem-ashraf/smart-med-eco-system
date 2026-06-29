@@ -12,14 +12,16 @@ export const Route = createFileRoute("/staff")({
 
 const STATUSES: Staff["status"][] = ["On duty", "On call", "Off duty"];
 const ROLES: Staff["role"][] = ["Doctor", "Nurse", "Pharmacist", "Lab", "Admin"];
+const EMPTY: Omit<Staff, "id"> = {
+  name: "", role: "Doctor", department: "Cardiology", email: "", hospital: "Mediqore Central", status: "On duty",
+};
 
 function StaffPage() {
   const navigate = useNavigate();
   const [session, setSession] = useState<Session | null>(null);
   const { staff, hospitals } = useStore();
-  const [form, setForm] = useState<Omit<Staff, "id">>({
-    name: "", role: "Doctor", department: "Cardiology", email: "", hospital: "Mediqore Central", status: "On duty",
-  });
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [form, setForm] = useState<Omit<Staff, "id">>(EMPTY);
 
   useEffect(() => {
     const s = getSession();
@@ -30,11 +32,24 @@ function StaffPage() {
   if (!session) return null;
   const canManage = session.role === "Admin";
 
-  function add(e: React.FormEvent) {
+  function startEdit(m: Staff) {
+    setEditingId(m.id);
+    const { id: _id, ...rest } = m;
+    setForm(rest);
+  }
+  function cancelEdit() { setEditingId(null); setForm(EMPTY); }
+  function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!form.name) return;
-    actions.addStaff(form);
-    setForm({ ...form, name: "", email: "" });
+    if (editingId) actions.updateStaff(editingId, form);
+    else actions.addStaff(form);
+    setEditingId(null);
+    setForm(EMPTY);
+  }
+  function remove(id: string) {
+    if (!confirm("Remove this staff member?")) return;
+    actions.deleteStaff(id);
+    if (editingId === id) cancelEdit();
   }
 
   return (
@@ -55,11 +70,12 @@ function StaffPage() {
                   <th className="px-5 py-3 hidden md:table-cell">Department</th>
                   <th className="px-5 py-3 hidden lg:table-cell">Hospital</th>
                   <th className="px-5 py-3">Status</th>
+                  {canManage && <th className="px-5 py-3 text-right">Actions</th>}
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {staff.map(m => (
-                  <tr key={m.id}>
+                  <tr key={m.id} className={editingId === m.id ? "bg-paper" : ""}>
                     <td className="px-5 py-3">
                       <p className="text-foreground">{m.name}</p>
                       <p className="text-xs text-muted-foreground font-mono">{m.id} · {m.email}</p>
@@ -75,6 +91,12 @@ function StaffPage() {
                         </select>
                       ) : <span className="text-xs px-3 py-1 rounded-full bg-paper border border-border">{m.status}</span>}
                     </td>
+                    {canManage && (
+                      <td className="px-5 py-3 text-right whitespace-nowrap">
+                        <button onClick={() => startEdit(m)} className="text-xs px-2 py-1 rounded-md border border-border hover:bg-paper">Edit</button>
+                        <button onClick={() => remove(m.id)} className="ml-1 text-xs px-2 py-1 rounded-md border border-border text-red-600 hover:bg-paper">Delete</button>
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>
@@ -82,8 +104,11 @@ function StaffPage() {
           </div>
 
           {canManage && (
-            <form onSubmit={add} className="rounded-2xl border border-border bg-card p-6 space-y-3 h-fit">
-              <h3 className="font-display text-xl">Add staff member</h3>
+            <form onSubmit={submit} className="rounded-2xl border border-border bg-card p-6 space-y-3 h-fit">
+              <div className="flex items-center justify-between">
+                <h3 className="font-display text-xl">{editingId ? `Edit ${editingId}` : "Add staff member"}</h3>
+                {editingId && <button type="button" onClick={cancelEdit} className="text-xs text-muted-foreground hover:text-foreground">Cancel</button>}
+              </div>
               <input required value={form.name} onChange={e => setForm({...form, name: e.target.value})} placeholder="Full name" className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"/>
               <input required type="email" value={form.email} onChange={e => setForm({...form, email: e.target.value})} placeholder="Email" className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"/>
               <select value={form.role} onChange={e => setForm({...form, role: e.target.value as Staff["role"]})} className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm">
@@ -93,7 +118,10 @@ function StaffPage() {
               <select value={form.hospital} onChange={e => setForm({...form, hospital: e.target.value})} className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm">
                 {hospitals.map(h => <option key={h.id}>{h.name}</option>)}
               </select>
-              <button className="btn-primary hover:btn-primary-hover w-full">Add member</button>
+              <select value={form.status} onChange={e => setForm({...form, status: e.target.value as Staff["status"]})} className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm">
+                {STATUSES.map(s => <option key={s}>{s}</option>)}
+              </select>
+              <button className="btn-primary hover:btn-primary-hover w-full">{editingId ? "Save changes" : "Add member"}</button>
             </form>
           )}
         </div>
