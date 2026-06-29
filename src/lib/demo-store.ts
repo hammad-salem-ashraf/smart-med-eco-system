@@ -265,14 +265,49 @@ export const actions = {
     s.patients.unshift({ id: uid("P"), ...p });
     write(s);
   },
+  updatePatient(id: string, patch: Partial<Omit<Patient, "id">>) {
+    const s = read();
+    s.patients = s.patients.map(x => x.id === id ? { ...x, ...patch } : x);
+    write(s);
+  },
+  deletePatient(id: string) {
+    const s = read();
+    s.patients = s.patients.filter(x => x.id !== id);
+    write(s);
+  },
   addStaff(st: Omit<Staff, "id">) {
     const s = read();
     s.staff.unshift({ id: uid("S"), ...st });
     write(s);
   },
+  updateStaff(id: string, patch: Partial<Omit<Staff, "id">>) {
+    const s = read();
+    s.staff = s.staff.map(x => x.id === id ? { ...x, ...patch } : x);
+    write(s);
+  },
+  deleteStaff(id: string) {
+    const s = read();
+    s.staff = s.staff.filter(x => x.id !== id);
+    write(s);
+  },
   setStaffStatus(id: string, status: Staff["status"]) {
     const s = read();
     s.staff = s.staff.map(x => x.id === id ? { ...x, status } : x);
+    write(s);
+  },
+  addPharmacyItem(p: Omit<PharmacyItem, "id">) {
+    const s = read();
+    s.pharmacy.unshift({ id: uid("M"), ...p });
+    write(s);
+  },
+  updatePharmacyItem(id: string, patch: Partial<Omit<PharmacyItem, "id">>) {
+    const s = read();
+    s.pharmacy = s.pharmacy.map(x => x.id === id ? { ...x, ...patch } : x);
+    write(s);
+  },
+  deletePharmacyItem(id: string) {
+    const s = read();
+    s.pharmacy = s.pharmacy.filter(x => x.id !== id);
     write(s);
   },
   restockItem(id: string, qty: number) {
@@ -297,6 +332,21 @@ export const actions = {
   setAmbulanceStatus(id: string, status: AmbulanceCall["status"]) {
     const s = read();
     s.ambulance = s.ambulance.map(x => x.id === id ? { ...x, status } : x);
+    write(s);
+  },
+  addHospital(h: Omit<Hospital, "id">) {
+    const s = read();
+    s.hospitals.unshift({ id: uid("H"), ...h });
+    write(s);
+  },
+  updateHospital(id: string, patch: Partial<Omit<Hospital, "id">>) {
+    const s = read();
+    s.hospitals = s.hospitals.map(x => x.id === id ? { ...x, ...patch } : x);
+    write(s);
+  },
+  deleteHospital(id: string) {
+    const s = read();
+    s.hospitals = s.hospitals.filter(x => x.id !== id);
     write(s);
   },
   setHospitalStatus(id: string, status: Hospital["status"]) {
